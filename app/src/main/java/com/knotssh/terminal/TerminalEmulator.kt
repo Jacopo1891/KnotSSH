@@ -77,6 +77,7 @@ class TerminalEmulator(
     private var paramCount = 0
     private var paramActive = false
     private var privateMarker = 0.toChar()
+    private var csiHasExtraSyntax = false
     private val oscBuffer = StringBuilder()
 
     // --- Incremental UTF-8 decoding ------------------------------------------------------
@@ -176,7 +177,8 @@ class TerminalEmulator(
                 paramActive = true
             }
             c == '?' || c == '<' || c == '=' || c == '>' -> privateMarker = c
-            c == ':' || c == ' ' || c == '!' || c == '"' || c == '$' || c == '\'' -> Unit
+            c == ':' || c == ' ' || c == '!' || c == '"' || c == '$' || c == '\'' ->
+                csiHasExtraSyntax = true
             else -> {
                 if (paramActive) paramCount++
                 dispatchCsi(c)
@@ -209,6 +211,7 @@ class TerminalEmulator(
         paramCount = 0
         paramActive = false
         privateMarker = 0.toChar()
+        csiHasExtraSyntax = false
     }
 
     private fun param(index: Int, fallback: Int): Int =
@@ -241,7 +244,11 @@ class TerminalEmulator(
             's' -> saveCursor()
             'u' -> restoreCursor()
             'n' -> deviceStatusReport()
-            'c' -> onResponse(DEVICE_ATTRIBUTES)
+            'c' -> if (privateMarker == 0.toChar() && !csiHasExtraSyntax &&
+                (paramCount == 0 || (paramCount == 1 && params[0] == 0))
+            ) {
+                onResponse(DEVICE_ATTRIBUTES)
+            }
             else -> Unit
         }
     }

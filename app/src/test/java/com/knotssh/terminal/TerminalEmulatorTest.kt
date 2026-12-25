@@ -202,6 +202,31 @@ class TerminalEmulatorTest {
     }
 
     @Test
+    fun `device attributes are sent only for primary requests`() {
+        val responses = mutableListOf<String>()
+        val emulator = TerminalEmulator(20, 5, 10, onResponse = { responses += String(it) })
+
+        emulator.feed("\u001B[c\u001B[0c")
+        assertEquals(listOf("\u001B[?1;2c", "\u001B[?1;2c"), responses)
+
+        emulator.feed("\u001B[>c\u001B[1c\u001B[0;0c\u001B[0\$c\u001B[0:0c")
+        assertEquals(2, responses.size)
+    }
+
+    @Test
+    fun `echoed device attributes do not trigger another response`() {
+        val responses = mutableListOf<String>()
+        val emulator = TerminalEmulator(20, 5, 10, onResponse = { responses += String(it) })
+
+        emulator.feed("\u001B[c")
+        val echoedResponse = responses.single()
+        emulator.feed(echoedResponse.substring(0, 4))
+        emulator.feed(echoedResponse.substring(4))
+
+        assertEquals(listOf(echoedResponse), responses)
+    }
+
+    @Test
     fun `bell is reported instead of being printed`() {
         var bells = 0
         val emulator = TerminalEmulator(20, 5, 10, onBell = { bells++ })
