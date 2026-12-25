@@ -345,6 +345,7 @@ class BackupManager @Inject constructor(
             keepScreenOn = terminal.keepScreenOn,
             autoShowKeyboard = terminal.autoShowKeyboard,
             swipeScrollsFullScreenApps = terminal.swipeScrollsFullScreenApps,
+            tapBackTerminatesSession = terminal.tapBackTerminatesSession,
             keepAliveSeconds = connection.keepAliveSeconds,
             connectTimeoutSeconds = connection.connectTimeoutSeconds,
             autoReconnect = connection.autoReconnect,

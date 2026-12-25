@@ -114,6 +114,7 @@ data class BackupSettings(
     val keepScreenOn: Boolean,
     val autoShowKeyboard: Boolean,
     val swipeScrollsFullScreenApps: Boolean,
+    val tapBackTerminatesSession: Boolean = false,
     val keepAliveSeconds: Int,
     val connectTimeoutSeconds: Int,
     val autoReconnect: Boolean,

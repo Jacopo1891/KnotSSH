@@ -1,5 +1,8 @@
 package com.knotssh.data.backup
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -44,6 +47,34 @@ class BackupCodecTest {
         assertEquals(original.credentials, decoded.credentials)
         assertEquals(original.servers, decoded.servers)
         assertEquals(original.knownHosts, decoded.knownHosts)
+    }
+
+    @Test
+    fun `back arrow preference round trips and old backups default to returning`() {
+        val settings = BackupSettings(
+            themeMode = "SYSTEM", dynamicColor = true, terminalFontSize = 13,
+            terminalFont = "MONOSPACE", terminalTheme = "DARK", ansiColors = true,
+            clickableUrls = true, scrollbackLines = 5000, autoSizePty = true,
+            fallbackColumns = 80, fallbackRows = 24, cursorBlink = true,
+            showQuickCommandsBar = true, showAccessoryBar = true, hapticFeedback = true,
+            bellMode = "VIBRATE", keepScreenOn = true, autoShowKeyboard = true,
+            swipeScrollsFullScreenApps = true, tapBackTerminatesSession = true,
+            keepAliveSeconds = 30, connectTimeoutSeconds = 30, autoReconnect = true,
+            autoReconnectAttempts = 3, compression = false, wakeLock = true,
+            wakeLockMinutes = 30, foregroundNotification = true, maxSessions = 2,
+            closeOnExit = true, closeOnExitSeconds = 3, allowScreenshot = false,
+            biometricEnabled = false, biometricGraceSeconds = 60, hostKeyPolicy = "PROMPT",
+            maskSecretsInUi = true, verboseSshLogging = false
+        )
+        val original = payload().copy(settings = settings)
+        val decoded = BackupCodec.decode(BackupCodec.encode(original, null), null)
+        assertEquals(true, decoded.settings?.tapBackTerminatesSession)
+
+        val json = Json { encodeDefaults = true }
+        val encoded = json.encodeToString(BackupSettings.serializer(), settings)
+        val oldSettings = JsonObject(json.parseToJsonElement(encoded).jsonObject - "tapBackTerminatesSession")
+        val restored = json.decodeFromString(BackupSettings.serializer(), oldSettings.toString())
+        assertFalse(restored.tapBackTerminatesSession)
     }
 
     @Test

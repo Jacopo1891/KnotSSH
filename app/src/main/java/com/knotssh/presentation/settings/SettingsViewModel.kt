@@ -98,6 +98,8 @@ class SettingsViewModel @Inject constructor(
     fun setAutoShowKeyboard(value: Boolean) = update { prefs.setAutoShowKeyboard(value) }
     fun setSwipeScrollsFullScreenApps(value: Boolean) =
         update { prefs.setSwipeScrollsFullScreenApps(value) }
+    fun setTapBackTerminatesSession(value: Boolean) =
+        update { prefs.setTapBackTerminatesSession(value) }
 
     // Connection
     fun setKeepAliveSeconds(value: Int) = update { prefs.setKeepAliveSeconds(value) }

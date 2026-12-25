@@ -9,7 +9,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -77,7 +79,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -100,6 +101,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
@@ -172,35 +174,39 @@ fun TerminalScreen(
     val focusRequester = remember { FocusRequester() }
     val snackbarHost = remember { SnackbarHostState() }
     var menuExpanded by remember { mutableStateOf(false) }
-    var showLeaveDialog by remember { mutableStateOf(false) }
-    var backArmedAt by remember { mutableLongStateOf(0L) }
+    var showTerminateDialog by remember { mutableStateOf(false) }
+    var backgroundDisabledWarning by remember { mutableStateOf(false) }
 
     val limit by viewModel.limitReached.collectAsStateWithLifecycle()
 
     // Snackbars are shown from coroutines, so their text is resolved up front.
-    val backHintMessage = stringResource(R.string.terminal_back_hint)
     val copiedMessage = stringResource(R.string.terminal_output_copied)
     val emptyClipboardMessage = stringResource(R.string.terminal_clipboard_empty)
 
-    // First press only arms the gesture, so a stray back never drops a live session.
-    fun onBackPressed() {
+    fun leaveSession() {
         if (status is TerminalStatus.Disconnected || status is TerminalStatus.Ended) {
             viewModel.terminate()
             onBack()
-            return
-        }
-        val now = System.currentTimeMillis()
-        if (now - backArmedAt < BACK_CONFIRM_WINDOW_MS) {
-            showLeaveDialog = true
+        } else if (backgroundSessions) {
+            viewModel.detach()
+            onBack()
         } else {
-            backArmedAt = now
-            scope.launch {
-                snackbarHost.showSnackbar(backHintMessage)
-            }
+            backgroundDisabledWarning = true
+            showTerminateDialog = true
         }
     }
 
-    BackHandler { onBackPressed() }
+    fun terminateSession() {
+        if (status is TerminalStatus.Disconnected || status is TerminalStatus.Ended) {
+            viewModel.terminate()
+            onBack()
+        } else {
+            backgroundDisabledWarning = false
+            showTerminateDialog = true
+        }
+    }
+
+    BackHandler(enabled = !keyboardVisible) { leaveSession() }
 
     limit?.let { max ->
         AlertDialog(
@@ -213,30 +219,21 @@ fun TerminalScreen(
         )
     }
 
-    if (showLeaveDialog) {
+    if (showTerminateDialog) {
         AlertDialog(
-            onDismissRequest = { showLeaveDialog = false },
-            title = { Text(stringResource(R.string.terminal_leave_title)) },
+            onDismissRequest = { showTerminateDialog = false },
+            title = { Text(stringResource(R.string.terminal_end_session)) },
             text = {
                 Text(
                     stringResource(
-                        if (backgroundSessions) R.string.terminal_leave_message
-                        else R.string.terminal_leave_message_no_background
+                        if (backgroundDisabledWarning) R.string.terminal_leave_message_no_background
+                        else R.string.terminal_terminate_confirm
                     )
                 )
             },
             confirmButton = {
-                if (backgroundSessions) {
-                    TextButton(onClick = {
-                        showLeaveDialog = false
-                        viewModel.detach()
-                        onBack()
-                    }) { Text(stringResource(R.string.terminal_keep_alive)) }
-                }
-            },
-            dismissButton = {
                 TextButton(onClick = {
-                    showLeaveDialog = false
+                    showTerminateDialog = false
                     viewModel.terminate()
                     onBack()
                 }) {
@@ -244,6 +241,11 @@ fun TerminalScreen(
                         text = stringResource(R.string.terminal_terminate),
                         color = MaterialTheme.colorScheme.error
                     )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTerminateDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -305,19 +307,11 @@ fun TerminalScreen(
             TopAppBar(
                 title = { Text(title, maxLines = 1) },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        viewModel.detach()
-                        onBack()
-                    }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = if (backgroundSessions) {
-                                stringResource(R.string.terminal_back_keep_alive)
-                            } else {
-                                stringResource(R.string.action_back)
-                            }
-                        )
-                    }
+                    TerminalNavigationButton(
+                        tapTerminatesSession = settings.tapBackTerminatesSession,
+                        onLeave = ::leaveSession,
+                        onTerminate = ::terminateSession
+                    )
                 },
                 actions = {
                     IconButton(onClick = {
@@ -385,8 +379,7 @@ fun TerminalScreen(
                                 text = { Text(stringResource(R.string.terminal_end_session)) },
                                 onClick = {
                                     menuExpanded = false
-                                    viewModel.terminate()
-                                    onBack()
+                                    terminateSession()
                                 }
                             )
                         }
@@ -464,6 +457,33 @@ fun TerminalScreen(
                 )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun TerminalNavigationButton(
+    tapTerminatesSession: Boolean,
+    onLeave: () -> Unit,
+    onTerminate: () -> Unit
+) {
+    val returnLabel = stringResource(R.string.terminal_return_connections)
+    val terminateLabel = stringResource(R.string.terminal_end_session)
+    val actionsLabel = stringResource(R.string.terminal_navigation_actions)
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .combinedClickable(
+                role = Role.Button,
+                onClickLabel = if (tapTerminatesSession) terminateLabel else returnLabel,
+                onLongClickLabel = if (tapTerminatesSession) returnLabel else terminateLabel,
+                onClick = if (tapTerminatesSession) onTerminate else onLeave,
+                onLongClick = if (tapTerminatesSession) onLeave else onTerminate
+            )
+            .semantics { contentDescription = actionsLabel },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
     }
 }
 
@@ -1101,7 +1121,6 @@ private const val PAD_MAX = 2048
 private const val MAX_DELETE_BURST = 16
 private const val REPEAT_INITIAL_DELAY_MS = 400L
 private const val REPEAT_INTERVAL_MS = 55L
-private const val BACK_CONFIRM_WINDOW_MS = 3_000L
 
 private val ARROW_ICONS = mapOf(
     'A' to Icons.Default.ArrowUpward,

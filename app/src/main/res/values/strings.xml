@@ -155,6 +155,13 @@
     <string name="terminal_clear_scrollback">Clear scrollback</string>
     <string name="terminal_reset">Reset terminal</string>
     <string name="terminal_end_session">End session</string>
+    <string name="terminal_terminate_confirm">End this SSH session? Any running remote programs may be interrupted.</string>
+    <string name="terminal_return_connections">Return to connections</string>
+    <string name="terminal_navigation_actions">Session navigation actions</string>
+    <string name="terminal_back_action">Terminal back arrow</string>
+    <string name="terminal_back_action_desc">Choose the tap action. Touch and hold performs the other action.</string>
+    <string name="terminal_back_tap_return">Tap: return to connections</string>
+    <string name="terminal_back_tap_terminate">Tap: end session</string>
     <string name="terminal_output_copied">Output copied to the clipboard</string>
     <string name="terminal_clipboard_empty">Clipboard is empty</string>
     <string name="terminal_back_hint">Press back again to close or suspend the session</string>

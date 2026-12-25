@@ -95,7 +95,8 @@ data class TerminalSettings(
     val bellMode: BellMode = BellMode.VIBRATE,
     val keepScreenOn: Boolean = true,
     val autoShowKeyboard: Boolean = true,
-    val swipeScrollsFullScreenApps: Boolean = true
+    val swipeScrollsFullScreenApps: Boolean = true,
+    val tapBackTerminatesSession: Boolean = false
 )
 
 data class ConnectionSettings(
@@ -172,6 +173,7 @@ class AppPreferences @Inject constructor(
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val AUTO_SHOW_KEYBOARD = booleanPreferencesKey("auto_show_keyboard")
         val SWIPE_SCROLLS_FULLSCREEN = booleanPreferencesKey("swipe_scrolls_fullscreen")
+        val TAP_BACK_TERMINATES_SESSION = booleanPreferencesKey("tap_back_terminates_session")
 
         val KEEP_ALIVE_SECONDS = intPreferencesKey("keep_alive_seconds")
         val CONNECT_TIMEOUT_SECONDS = intPreferencesKey("connect_timeout_seconds")
@@ -243,7 +245,8 @@ class AppPreferences @Inject constructor(
             bellMode = p[Keys.BELL_MODE].toEnum(BellMode.VIBRATE),
             keepScreenOn = p[Keys.KEEP_SCREEN_ON] ?: true,
             autoShowKeyboard = p[Keys.AUTO_SHOW_KEYBOARD] ?: true,
-            swipeScrollsFullScreenApps = p[Keys.SWIPE_SCROLLS_FULLSCREEN] ?: true
+            swipeScrollsFullScreenApps = p[Keys.SWIPE_SCROLLS_FULLSCREEN] ?: true,
+            tapBackTerminatesSession = p[Keys.TAP_BACK_TERMINATES_SESSION] ?: false
         )
     }.distinctUntilChanged()
 
@@ -352,6 +355,8 @@ class AppPreferences @Inject constructor(
     suspend fun setAutoShowKeyboard(value: Boolean) = put(Keys.AUTO_SHOW_KEYBOARD, value)
     suspend fun setSwipeScrollsFullScreenApps(value: Boolean) =
         put(Keys.SWIPE_SCROLLS_FULLSCREEN, value)
+    suspend fun setTapBackTerminatesSession(value: Boolean) =
+        put(Keys.TAP_BACK_TERMINATES_SESSION, value)
 
     suspend fun setKeepAliveSeconds(value: Int) = put(Keys.KEEP_ALIVE_SECONDS, value.coerceIn(0, 600))
     suspend fun setConnectTimeoutSeconds(value: Int) = put(Keys.CONNECT_TIMEOUT_SECONDS, value.coerceIn(5, 120))
@@ -431,6 +436,7 @@ class AppPreferences @Inject constructor(
             p[Keys.KEEP_SCREEN_ON] = s.keepScreenOn
             p[Keys.AUTO_SHOW_KEYBOARD] = s.autoShowKeyboard
             p[Keys.SWIPE_SCROLLS_FULLSCREEN] = s.swipeScrollsFullScreenApps
+            p[Keys.TAP_BACK_TERMINATES_SESSION] = s.tapBackTerminatesSession
             p[Keys.KEEP_ALIVE_SECONDS] = s.keepAliveSeconds
             p[Keys.CONNECT_TIMEOUT_SECONDS] = s.connectTimeoutSeconds
             p[Keys.AUTO_RECONNECT] = s.autoReconnect

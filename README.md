@@ -30,7 +30,7 @@ KnotSSH keeps everything on the device. There is no account to create, no backen
 
 ## Features
 
-- **Interactive terminal** with multiple concurrent sessions that survive backgrounding, swipe scrolling for full-screen apps, and configurable fonts and colours.
+- **Interactive terminal** with multiple concurrent sessions that survive backgrounding, swipe scrolling for full-screen apps, configurable fonts and colours, and configurable tap and long-press actions for the back arrow.
 - **Authentication** by password or SSH key, with an optional _ask each time_ mode so secrets are never stored.
 - **Host key verification** against a known-hosts store, including import of an existing `known_hosts` file.
 - **Port forwarding**, local (`-L`) and remote (`-R`).

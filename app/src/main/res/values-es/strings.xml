@@ -148,6 +148,13 @@
     <string name="terminal_clear_scrollback">Limpiar historial</string>
     <string name="terminal_reset">Restablecer terminal</string>
     <string name="terminal_end_session">Terminar sesión</string>
+    <string name="terminal_terminate_confirm">¿Terminar esta sesión SSH? Los programas remotos en ejecución podrían interrumpirse.</string>
+    <string name="terminal_return_connections">Volver a las conexiones</string>
+    <string name="terminal_navigation_actions">Acciones de navegación de la sesión</string>
+    <string name="terminal_back_action">Flecha de regreso del terminal</string>
+    <string name="terminal_back_action_desc">Elige la acción al tocar. Una pulsación larga ejecuta la otra acción.</string>
+    <string name="terminal_back_tap_return">Toque: volver a las conexiones</string>
+    <string name="terminal_back_tap_terminate">Toque: terminar sesión</string>
     <string name="terminal_output_copied">Salida copiada al portapapeles</string>
     <string name="terminal_clipboard_empty">Portapapeles vacío</string>
     <string name="terminal_back_hint">Pulsa atrás de nuevo para cerrar o suspender la sesión</string>

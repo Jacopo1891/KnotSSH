@@ -138,6 +138,13 @@
     <string name="terminal_clear_scrollback">Verlauf leeren</string>
     <string name="terminal_reset">Terminal zurücksetzen</string>
     <string name="terminal_end_session">Sitzung beenden</string>
+    <string name="terminal_terminate_confirm">Diese SSH-Sitzung beenden? Laufende Programme auf dem Server könnten unterbrochen werden.</string>
+    <string name="terminal_return_connections">Zurück zu den Verbindungen</string>
+    <string name="terminal_navigation_actions">Sitzungsnavigation</string>
+    <string name="terminal_back_action">Zurück-Pfeil im Terminal</string>
+    <string name="terminal_back_action_desc">Aktion beim Tippen auswählen. Langes Drücken führt die andere Aktion aus.</string>
+    <string name="terminal_back_tap_return">Tippen: zurück zu den Verbindungen</string>
+    <string name="terminal_back_tap_terminate">Tippen: Sitzung beenden</string>
     <string name="terminal_output_copied">Ausgabe in die Zwischenablage kopiert</string>
     <string name="terminal_clipboard_empty">Zwischenablage ist leer</string>
     <string name="terminal_back_hint">Erneut auf Zurück tippen, um die Sitzung zu schließen oder zu parken</string>

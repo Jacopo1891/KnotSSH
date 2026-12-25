@@ -65,6 +65,18 @@ fun TerminalSettingsScreen(
 
         item { SettingsSection(stringResource(R.string.section_behaviour)) }
         item {
+            ChoiceRow(
+                title = stringResource(R.string.terminal_back_action),
+                description = stringResource(R.string.terminal_back_action_desc),
+                options = listOf(
+                    false to stringResource(R.string.terminal_back_tap_return),
+                    true to stringResource(R.string.terminal_back_tap_terminate)
+                ),
+                selected = terminal.tapBackTerminatesSession,
+                onSelected = viewModel::setTapBackTerminatesSession
+            )
+        }
+        item {
             SwitchRow(
                 title = stringResource(R.string.terminal_clickable_urls),
                 description = stringResource(R.string.terminal_clickable_urls_desc),
